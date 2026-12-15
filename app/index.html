@@ -85,6 +85,7 @@
       <tbody id="registryBody"></tbody>
     </table>
     <div id="docViewer" class="doc-viewer"></div>
+<<<<<<< HEAD
     <div class="door2">
       <h3>Door 2: a name and a photo</h3>
       <p>For the family member, the nonprofit, the journalist who holds a name
@@ -101,6 +102,30 @@
       <p class="hint">Simulation build: the census answers from bundled fixtures for the two fictional cases (Ray Delgado, Treyvon Ellis). Live lookups are off. Type the name, then press Work the Case.</p>
       <div id="door2Results"></div>
     </div>
+=======
+    <section class="door2" aria-labelledby="records-title">
+      <div class="records-heading">
+        <div>
+          <h3 id="records-title">Door 2: Records prototype</h3>
+          <p>Build a starter file from fictional fixtures for the selected case.</p>
+        </div>
+        <button id="recordsBuildBtn" type="button">Build fixture file</button>
+      </div>
+      <p class="records-scope"><strong>Fixture mode.</strong> No live source adapters or outside lookups are connected. “SOURCED” means the quote was checked against a bundled fictional fixture.</p>
+      <p id="recordsStatus" class="records-status" role="status" aria-live="polite">Select a case, then build its fixture file.</p>
+      <div id="recordsResult" hidden>
+        <h4 id="recordsSubject"></h4>
+        <p id="recordsAliases" class="records-muted"></p>
+        <div id="recordsItems" class="records-grid"></div>
+        <h4>Same-name candidates</h4>
+        <p class="records-muted">Candidates stay separate until a human verifies identity.</p>
+        <div id="recordsCandidates" class="records-grid"></div>
+        <h4>Public record classes not searched</h4>
+        <div id="recordsRequests" class="records-requests"></div>
+        <p class="records-adapters"><strong>Live source adapters:</strong> UNIMPLEMENTED</p>
+      </div>
+    </section>
+>>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
   </section>
 
   <section id="screen-board" class="screen">
@@ -196,6 +221,7 @@
 
 <script src="config.js"></script>
 <script src="case-data.js"></script>
+<script src="records-fixtures.js"></script>
 <script src="agents-data.js"></script>
 <script src="records-data.js"></script>
 <script src="eval-data.js"></script>

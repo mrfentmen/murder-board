@@ -140,3 +140,9 @@ quotes were not in the file. SPEC6.md holds the working doctrine:
 asking is contact, checking is desk work; the squad works paper and
 public internet records, and hands the human detective the exact
 question when a lead needs a person.
+
+The Records prototype uses bundled synthetic fixtures only. It
+does not search outside sources. `SOURCED` means a quote is present
+in a bundled case or fixture; unsearched source classes stay
+`UNVERIFIED`, and same-name candidates are kept separate. Live
+source adapters are not implemented.

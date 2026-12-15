@@ -16,6 +16,7 @@ DOCS.forEach(function (d) { DOC_BY_ID[d.id] = d; });
 // Cases: the file can be a police file or a feed of public posts.
 // setCase swaps the document set the whole squad works from.
 var CASES = G.CASES || [{ case_id: "delgado-2019", case_title: "", documents: DOCS }];
+var RECORDS_FIXTURES = G.RECORDS_FIXTURES || {};
 var CURRENT_CASE = CASES[0].case_id;
 function setCase(caseId) {
   for (var i = 0; i < CASES.length; i++) {
@@ -166,6 +167,56 @@ function recomputeScore(c) {
        + (c.in_window ? 25 : 0)
        + (c.closes_gap ? 20 : 0)
        + (c.still_reachable ? 15 : 0);
+}
+
+function buildRecordsFixture(caseId) {
+  var fixture = RECORDS_FIXTURES[caseId];
+  var caseFile = null;
+  for (var i = 0; i < CASES.length; i++) {
+    if (CASES[i].case_id === caseId) { caseFile = CASES[i]; break; }
+  }
+  if (!fixture || !fixture.fixtureOnly || !caseFile) throw new Error("No fictional Records fixture for this case");
+
+  var docs = {};
+  caseFile.documents.forEach(function (doc) { docs[doc.id] = doc; });
+  var sources = {};
+  fixture.sources.forEach(function (source) { sources[source.id] = source; });
+  function normalizedName(text) {
+    return norm(text).replace(/[\"'][^\"']*[\"']/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function sourceQuoteOk(source) {
+    var text = source.kind === "document" && docs[source.doc_id] ? docs[source.doc_id].text
+      : source.kind === "fixture" ? source.text : "";
+    return !!source.quote && norm(source.quote).length >= 8 && norm(text).indexOf(norm(source.quote)) !== -1;
+  }
+
+  var items = fixture.items.map(function (item) {
+    if (["SOURCED", "UNVERIFIED"].indexOf(item.label) === -1) throw new Error("Invalid Records label: " + item.id);
+    var source = item.source_id ? sources[item.source_id] : null;
+    if (!source || !sourceQuoteOk(source) || normalizedName(source.quote).indexOf(normalizedName(item.name)) === -1) throw new Error("Fixture citation failed: " + item.id);
+    if (source && source.kind === "document" && !docs[source.doc_id]) throw new Error("Unknown fixture document: " + source.doc_id);
+    return { id: item.id, name: item.name, title: item.title, detail: item.detail,
+      label: item.label, identity_status: item.identity_status, source: source };
+  });
+  var subjectSource = sources[fixture.subject.source_id];
+  if (!subjectSource || !sourceQuoteOk(subjectSource) || normalizedName(subjectSource.quote).indexOf(normalizedName(fixture.subject.name)) === -1) throw new Error("Fixture citation failed: subject");
+  fixture.requests.forEach(function (request) {
+    if (request.label !== "UNVERIFIED") throw new Error("Unsearched Records requests must stay UNVERIFIED");
+  });
+
+  var candidateNames = {};
+  items.forEach(function (item) {
+    var key = norm(item.name).replace(/[^a-z0-9]+/g, " ").trim();
+    if (!candidateNames[key]) candidateNames[key] = [];
+    candidateNames[key].push(item);
+  });
+  var collisions = Object.keys(candidateNames).filter(function (key) {
+    return key && candidateNames[key].length > 1;
+  }).map(function (key) { return { name: candidateNames[key][0].name, candidates: candidateNames[key] }; });
+  if (!collisions.length) throw new Error("Records fixture has no namesake collision");
+
+  return { case_id: caseId, subject: Object.assign({}, fixture.subject, { source: subjectSource, label: "SOURCED" }), items: items,
+    collisions: collisions, requests: fixture.requests.slice(), outside_lookup: false };
 }
 
 // ---------- the book ----------
@@ -519,7 +570,12 @@ async function askAgent(chairId, question, currentBook, activeStep) {
 }
 
 G.MB = {
+<<<<<<< HEAD
   runAll: runAll, newBook: newBook, recomputeScore: recomputeScore, modelFor: modelNameFor,
+=======
+  runAll: runAll, newBook: newBook, recomputeScore: recomputeScore,
+  buildRecordsFixture: buildRecordsFixture,
+>>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
   quoteOk: quoteOk, VALIDATORS: VALIDATORS, STEPS: STEPS, CHAIRS: CHAIRS,
   DOC_BY_ID: DOC_BY_ID, CASES: CASES, setCase: setCase,
   findFixture: findFixture, buildRecordsFromFixture: buildRecordsFromFixture, setLiveFixture: setLiveFixture,
@@ -894,6 +950,7 @@ function renderRegistry() {
   });
 }
 
+<<<<<<< HEAD
 function tiltFor(seed) {
   var h = 0;
   for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 997;
@@ -922,6 +979,97 @@ function photoHtml(name) {
 function initialsOf(name) {
   return String(name).replace(/["']/g, "").split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
 }
+=======
+function recordsSourceText(source) {
+  if (source.kind === "document") return docTitle(source.doc_id) + " · " + source.doc_id;
+  return source.title + " · " + source.id;
+}
+
+function recordsCard(item) {
+  var card = document.createElement("article");
+  card.className = "records-card";
+  var header = document.createElement("div");
+  header.className = "records-card-header";
+  var title = document.createElement("h5");
+  title.textContent = item.title;
+  var label = document.createElement("span");
+  label.className = "records-label " + item.label.toLowerCase();
+  label.textContent = item.label + " · FIXTURE";
+  header.append(title, label);
+  card.append(header);
+
+  var name = document.createElement("p");
+  name.className = "records-name";
+  name.textContent = item.name;
+  card.append(name);
+
+  var detail = document.createElement("p");
+  detail.className = "records-muted";
+  detail.textContent = item.detail || "";
+  card.append(detail);
+
+  if (item.identity_status && item.identity_status !== "SUBJECT") {
+    var identity = document.createElement("p");
+    identity.className = "identity-unverified";
+    identity.textContent = "IDENTITY UNVERIFIED · KEPT SEPARATE";
+    card.append(identity);
+  }
+
+  var cite = document.createElement("p");
+  cite.className = "records-cite";
+  cite.textContent = "Fixture source: " + recordsSourceText(item.source);
+  card.append(cite);
+
+  var quote = document.createElement("blockquote");
+  quote.textContent = item.source.quote;
+  card.append(quote);
+  return card;
+}
+
+function renderRecords(result) {
+  el("recordsSubject").textContent = "Starter file: " + result.subject.name;
+  el("recordsAliases").textContent = "Also listed in the case file as: " + result.subject.aliases.join(", ") + " · SOURCED from " + recordsSourceText(result.subject.source);
+  el("recordsItems").replaceChildren(recordsCard({
+    title: "Case subject",
+    name: result.subject.name,
+    detail: "Identity anchor from the selected fictional case file.",
+    label: result.subject.label,
+    identity_status: "SUBJECT",
+    source: result.subject.source
+  }));
+
+  el("recordsCandidates").replaceChildren();
+  result.collisions.forEach(function (collision) {
+    var note = document.createElement("p");
+    note.className = "collision-note";
+    note.textContent = "NAME COLLISION · " + collision.candidates.length + " separate records named " + collision.name + ". None merged.";
+    el("recordsCandidates").append(note);
+    collision.candidates.forEach(function (candidate) {
+      el("recordsCandidates").append(recordsCard(candidate));
+    });
+  });
+  result.items.filter(function (item) { return item.id !== "case-subject" && !result.collisions.some(function (collision) {
+    return collision.candidates.some(function (candidate) { return candidate.id === item.id; });
+  }); }).forEach(function (item) { el("recordsCandidates").append(recordsCard(item)); });
+
+  el("recordsRequests").replaceChildren();
+  result.requests.forEach(function (request) {
+    var row = document.createElement("div");
+    row.className = "records-request";
+    var sourceClass = document.createElement("span");
+    sourceClass.textContent = request.source_class;
+    var status = document.createElement("span");
+    status.className = "records-label unverified";
+    status.textContent = request.label + " · NOT SEARCHED";
+    row.append(sourceClass, status);
+    el("recordsRequests").append(row);
+  });
+
+  el("recordsResult").hidden = false;
+  el("recordsStatus").textContent = "Fixture run complete · outside lookups: none · live adapters: UNIMPLEMENTED";
+}
+
+>>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
 function renderBoard() {
   var layer = el("pinLayer");
   if (!layer) return;
@@ -1681,7 +1829,12 @@ document.addEventListener("DOMContentLoaded", function () {
     book = MB.newBook();
     MB.CHAIRS.forEach(function (c) { setChair(c.id, "idle", null); });
     el("docViewer").textContent = "";
+<<<<<<< HEAD
     renderCaseFolder();
+=======
+    el("recordsResult").hidden = true;
+    el("recordsStatus").textContent = "Fixture ready for the selected fictional case. No outside lookups will run.";
+>>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
     renderRegistry();
     renderAll();
   });
@@ -1692,6 +1845,7 @@ document.addEventListener("DOMContentLoaded", function () {
     t.addEventListener("click", function () { showScreen(t.getAttribute("data-screen")); });
   });
   el("workBtn").addEventListener("click", work);
+<<<<<<< HEAD
   el("stopBtn").addEventListener("click", function () { window.__mbAbort = true; setTimeout(function () { location.reload(); }, 250); });
   el("modalClose").addEventListener("click", closeQuotePanel);
   el("profileClose").addEventListener("click", closeProfile);
@@ -1711,6 +1865,18 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   el("quoteModal").addEventListener("keydown", function (event) { keepDialogFocus(event, el("modal-card"), closeQuotePanel); });
   el("profileDrawer").addEventListener("keydown", function (event) { keepDialogFocus(event, el("profileDrawer"), closeProfile); });
+=======
+  el("recordsBuildBtn").addEventListener("click", function () {
+    try {
+      var result = MB.buildRecordsFixture(MB.currentCase());
+      renderRecords(result);
+    } catch (error) {
+      el("recordsResult").hidden = true;
+      el("recordsStatus").textContent = "Fixture stopped: " + error.message;
+    }
+  });
+  el("modalClose").addEventListener("click", function () { el("quoteModal").classList.add("hidden"); });
+>>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
   el("printBtn").addEventListener("click", function () { window.print(); });
   el("vetoToggle").addEventListener("change", renderBrief);
   window.addEventListener("resize", function () { scheduleYarn(); });
