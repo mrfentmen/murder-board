@@ -4,3 +4,7 @@ node_modules/
 .DS_Store
 __pycache__/
 *.pyc
+
+# oversized local training data
+detective-data/expanded_bundle/detective_expanded_train_mix.jsonl
+qlora_datasets/01_cold_case_detective/train.jsonl
