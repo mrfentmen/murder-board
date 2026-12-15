@@ -570,12 +570,8 @@ async function askAgent(chairId, question, currentBook, activeStep) {
 }
 
 G.MB = {
-<<<<<<< HEAD
   runAll: runAll, newBook: newBook, recomputeScore: recomputeScore, modelFor: modelNameFor,
-=======
-  runAll: runAll, newBook: newBook, recomputeScore: recomputeScore,
   buildRecordsFixture: buildRecordsFixture,
->>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
   quoteOk: quoteOk, VALIDATORS: VALIDATORS, STEPS: STEPS, CHAIRS: CHAIRS,
   DOC_BY_ID: DOC_BY_ID, CASES: CASES, setCase: setCase,
   findFixture: findFixture, buildRecordsFromFixture: buildRecordsFromFixture, setLiveFixture: setLiveFixture,
@@ -950,7 +946,6 @@ function renderRegistry() {
   });
 }
 
-<<<<<<< HEAD
 function tiltFor(seed) {
   var h = 0;
   for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 997;
@@ -979,7 +974,6 @@ function photoHtml(name) {
 function initialsOf(name) {
   return String(name).replace(/["']/g, "").split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
 }
-=======
 function recordsSourceText(source) {
   if (source.kind === "document") return docTitle(source.doc_id) + " · " + source.doc_id;
   return source.title + " · " + source.id;
@@ -1069,7 +1063,6 @@ function renderRecords(result) {
   el("recordsStatus").textContent = "Fixture run complete · outside lookups: none · live adapters: UNIMPLEMENTED";
 }
 
->>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
 function renderBoard() {
   var layer = el("pinLayer");
   if (!layer) return;
@@ -1829,12 +1822,9 @@ document.addEventListener("DOMContentLoaded", function () {
     book = MB.newBook();
     MB.CHAIRS.forEach(function (c) { setChair(c.id, "idle", null); });
     el("docViewer").textContent = "";
-<<<<<<< HEAD
     renderCaseFolder();
-=======
     el("recordsResult").hidden = true;
     el("recordsStatus").textContent = "Fixture ready for the selected fictional case. No outside lookups will run.";
->>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
     renderRegistry();
     renderAll();
   });
@@ -1845,7 +1835,15 @@ document.addEventListener("DOMContentLoaded", function () {
     t.addEventListener("click", function () { showScreen(t.getAttribute("data-screen")); });
   });
   el("workBtn").addEventListener("click", work);
-<<<<<<< HEAD
+  el("recordsBuildBtn").addEventListener("click", function () {
+    try {
+      var result = MB.buildRecordsFixture(MB.currentCase());
+      renderRecords(result);
+    } catch (error) {
+      el("recordsResult").hidden = true;
+      el("recordsStatus").textContent = "Fixture stopped: " + error.message;
+    }
+  });
   el("stopBtn").addEventListener("click", function () { window.__mbAbort = true; setTimeout(function () { location.reload(); }, 250); });
   el("modalClose").addEventListener("click", closeQuotePanel);
   el("profileClose").addEventListener("click", closeProfile);
@@ -1865,18 +1863,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   el("quoteModal").addEventListener("keydown", function (event) { keepDialogFocus(event, el("modal-card"), closeQuotePanel); });
   el("profileDrawer").addEventListener("keydown", function (event) { keepDialogFocus(event, el("profileDrawer"), closeProfile); });
-=======
-  el("recordsBuildBtn").addEventListener("click", function () {
-    try {
-      var result = MB.buildRecordsFixture(MB.currentCase());
-      renderRecords(result);
-    } catch (error) {
-      el("recordsResult").hidden = true;
-      el("recordsStatus").textContent = "Fixture stopped: " + error.message;
-    }
-  });
-  el("modalClose").addEventListener("click", function () { el("quoteModal").classList.add("hidden"); });
->>>>>>> 089e1e9 (Add records fixtures, tests and updated records prototype docs)
   el("printBtn").addEventListener("click", function () { window.print(); });
   el("vetoToggle").addEventListener("change", renderBrief);
   window.addEventListener("resize", function () { scheduleYarn(); });
